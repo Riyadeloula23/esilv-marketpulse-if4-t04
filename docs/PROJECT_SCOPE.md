@@ -33,10 +33,10 @@ Les deux actions appartiennent à l'univers des grandes capitalisations américa
 
 - Source : Yahoo Finance, via le package Python yfinance, sans authentification privée. Bloomberg hors périmètre.
 - Fenêtre cible : une année calendaire glissante à la date d'acquisition, avec bornes, fréquence journalière et dernière séance disponible affichées. Conserver la date de récupération ; ne pas assimiler 252 séances à une année civile exacte.
-- Prix : retenir les clôtures ajustées des actions selon la convention de Yahoo Finance et les clôtures de l'indice de prix. Documenter les événements sur titres et la différence entre un titre ajusté et un benchmark de prix, qui ne constitue pas un indice de rendement total.
+- Prix : utiliser la colonne `Adj Close` de Yahoo Finance pour TSLA et BRK-B (clôtures ajustées) et la colonne `Close` pour le S&P 500 (`^GSPC`, indice de prix). Configurer l'acquisition de façon à conserver ces deux champs et signaler explicitement l'absence d'une colonne attendue, sans substitution silencieuse. Documenter les événements sur titres et la différence entre un titre ajusté et un benchmark de prix, qui ne constitue pas un indice de rendement total.
 - Contrôler les symboles, l'ordre chronologique, le type des dates, les duplications, les valeurs manquantes, non numériques, non finies ou non positives. Conserver un diagnostic des observations écartées.
 - Aligner les trois séries par intersection des dates valides. Ne pas imputer des cotations manquantes artificiellement. Les jours non cotés ne constituent pas automatiquement une anomalie.
-- Vérifier le nombre de points communs, la période réellement couverte et signaler explicitement l'indisponibilité d'une source, d'une série ou un historique insuffisant. Minimum : deux observations communes pour calculer une performance.
+- Vérifier le nombre de points communs, la période réellement couverte et signaler explicitement l'indisponibilité d'une source, d'une série ou un historique insuffisant. Minimum : deux observations de prix communes pour calculer une performance ; trois observations de prix communes pour disposer d'au moins deux rendements et calculer la volatilité annualisée.
 - Prévoir des fixtures locales synthétiques et déterministes, des cas de dates désalignées et données manquantes, ainsi qu'un mode de démonstration explicitement identifié **DONNÉES SYNTHÉTIQUES**. Aucun appel fournisseur dans les tests automatisés. Ne jamais présenter la démo comme de l'acquisition réelle et ne pas basculer silencieusement vers celle-ci.
 
 ## 4. Analytics financiers
@@ -49,11 +49,11 @@ Sur les dates communes, P(j,t) désigne le prix de l'actif j à la date t. Les p
 | Performance cumulée | R(j,t) = P(j,t) / P(j,0) - 1 | % |
 | Base 100 | B(j,t) = 100 × P(j,t) / P(j,0) | indice |
 | Écart relatif | R(j,t) - R(benchmark,t) | points de pourcentage |
-| Volatilité annualisée | sigma échantillonnal(r) × racine(252) | % annuel |
+| Volatilité annualisée | écart-type empirique des rendements (ddof = 1) × racine(252), avec au moins deux rendements valides | % annuel |
 | Drawdown | P(j,t) / max(P(j,s), s ≤ t) - 1 | % |
 | Maximum Drawdown | minimum du drawdown sur la fenêtre | % négatif ou nul |
 
-Le premier rendement n'est pas défini. Les calculs de volatilité et drawdown sont des compléments retenus par l'équipe, avec conventions explicites : 252 séances pour l'annualisation, écart-type échantillonnal et non une prévision. Afficher N/D si un indicateur ne peut être calculé. Aucun résultat de performance n'est revendiqué à ce stade. À chaque changement de période, recalculer la base 100 et les KPI à partir du premier prix commun de la fenêtre sélectionnée ; les écarts sont en points de pourcentage, pas des ratios.
+Le premier rendement n'est pas défini. Les calculs de volatilité et drawdown sont des compléments retenus par l'équipe. La volatilité utilise l'écart-type empirique (échantillonnal, corrigé avec un dénominateur n − 1, où n est le nombre de rendements valides), annualisé sur 252 séances ; il s'agit d'une mesure historique et non d'une prévision. Il faut donc au moins trois observations de prix communes dans la fenêtre sélectionnée afin d'obtenir deux rendements valides. Si cette condition n'est pas remplie, afficher N/D pour la volatilité tout en conservant les performances calculables. Afficher également N/D si un autre indicateur ne peut être calculé. Aucun résultat de performance n'est revendiqué à ce stade. À chaque changement de période, recalculer la base 100 et les KPI à partir du premier prix commun de la fenêtre sélectionnée ; les écarts sont en points de pourcentage, pas des ratios.
 
 ## 5. Dashboard et interactions
 
