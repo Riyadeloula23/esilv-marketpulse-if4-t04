@@ -104,25 +104,25 @@ Travail commun : cahier des charges, backlog, PR, revues indépendantes, contrô
 
 ## 8. Backlog initial
 
-Les tickets existants sont [#1 : cadrage](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/1) et [#2 : validation pédagogique](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/2). Le reste du backlog est à créer et lier dans GitHub avant les fonctionnalités. Critères d'acceptation, développeur, reviewer distinct et résultat vérifiable seront précisés dans les Issues.
+Les quinze Issues ont été ouvertes avant le développement des fonctionnalités. Chaque ticket contient son objectif, son développeur et son reviewer distinct, les fichiers prévus, les critères d'acceptation, ses dépendances et un résultat vérifiable. Les tickets nommément attribués à Jaafar seront assignés dans GitHub lorsque ses droits d'écriture seront confirmés.
 
-| Jalon | Tâches prévues | Développeur | Reviewer |
+| Jalon | Issue | Développeur | Reviewer |
 |---|---|---|---|
-| M0 | Cadrage et univers financier | Riyad | Jaafar |
-| M0 | Validation des instruments et des accès | Riyad | Armand |
-| M1 | Architecture Python, configuration de base, Ruff | Riyad | Armand |
-| M1 | Dépendances, environnement virtuel et scripts | Jaafar | Riyad |
-| M2 | Acquisition Yahoo Finance | Armand | Riyad |
-| M2 | Nettoyage, dates communes et diagnostics | Armand | Jaafar |
-| M2 | Fixtures et tests de données manquantes | Jaafar | Armand |
-| M2 | Rendements, base 100, performances et écarts | Armand | Riyad |
-| M2 | Volatilité, Maximum Drawdown et tests | Armand | Jaafar |
-| M3 | Dashboard, trois courbes, KPI | Riyad | Armand |
-| M3 | Interactions, erreurs, tests du dashboard et éventuel export | Riyad | Jaafar |
-| M3 | Script de lancement et documentation utilisateur | Jaafar | Riyad |
-| M4 | GitHub Actions : qualité + tests offline | Riyad | Armand |
-| M4 | Vérification clone propre et versionnement | Riyad | Jaafar |
-| M5 | Dossier de preuves et restitution | Jaafar + équipe | Riyad |
+| M0 | [#1 — Cadrage et univers financier](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/1) | Riyad | Armand (revue demandée) ; Jaafar (relecture complémentaire) |
+| M0 | [#2 — Validation des instruments et des accès](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/2) | Riyad | Armand |
+| M1 | [#4 — Initialiser l’architecture Python et Ruff](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/4) | Riyad | Armand |
+| M1 | [#5 — Préparer l’installation et les dépendances sans Codespaces](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/5) | Jaafar | Riyad |
+| M2 | [#6 — Acquérir les trois séries Yahoo Finance](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/6) | Armand | Riyad |
+| M2 | [#7 — Nettoyer et aligner les séries sur dates communes](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/7) | Armand | Jaafar |
+| M2 | [#8 — Créer fixtures et tests des données manquantes](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/8) | Jaafar | Armand |
+| M2 | [#9 — Calculer rendements, performances et base 100](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/9) | Armand | Riyad |
+| M2 | [#10 — Ajouter volatilité et Maximum Drawdown](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/10) | Armand | Jaafar |
+| M3 | [#11 — Construire le dashboard Dash et les figures Plotly](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/11) | Riyad | Armand |
+| M3 | [#12 — Ajouter interactions, filtres et tests du dashboard](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/12) | Riyad | Jaafar |
+| M3 | [#13 — Documenter les sources et le lancement du dashboard](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/13) | Jaafar | Riyad |
+| M4 | [#14 — Configurer GitHub Actions : Ruff et pytest hors ligne](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/14) | Riyad | Armand |
+| M4 | [#15 — Vérifier un clone propre et préparer la version de remise](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/15) | Riyad | Jaafar |
+| M5 | [#16 — Constituer le dossier de preuves et préparer la défense](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/issues/16) | Jaafar + équipe | Riyad |
 
 Pour chaque ticket : Issue → branche depuis main à jour → commits ciblés → PR liée avec `Closes #N` → review technique indépendante → checks requis réussis → merge puis synchronisation. Ne pas travailler directement sur main, ne pas créer de conflits ou de contributions artificiels.
 
