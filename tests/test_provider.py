@@ -151,3 +151,63 @@ def test_empty_download():
         pytest.raises(DataError),
     ):
         download_prices()
+
+
+@pytest.mark.parametrize(
+    "hour,minute,expected_rows,expected_end,excluded",
+    [
+        (10, 0, 2, "2025-01-08", True),
+        (15, 59, 2, "2025-01-08", True),
+        (16, 0, 3, "2025-01-09", False),
+        (18, 0, 3, "2025-01-09", False),
+    ],
+)
+def test_market_session_cutoff(
+    market_data,
+    hour,
+    minute,
+    expected_rows,
+    expected_end,
+    excluded,
+):
+    """Exclude provisional daily prices before the regular market close."""
+
+    fixed_time = datetime(
+        2025,
+        1,
+        8,
+        hour,
+        minute,
+        tzinfo=ZoneInfo("America/New_York"),
+    )
+
+    with (
+        patch("src.data.provider.datetime") as clock,
+        patch("src.data.provider.yf.download") as mock_download,
+    ):
+        clock.now.return_value = fixed_time
+
+        # Simulate a provider returning today's observation
+        # even when the requested end date excludes it.
+        mock_download.return_value = market_data
+
+        result = download_prices()
+
+        options = mock_download.call_args.kwargs
+
+        assert options["end"] == expected_end
+        assert options["start"] == "2024-01-08"
+        assert len(result) == expected_rows
+        assert result.attrs["observations"] == expected_rows
+        assert result.attrs["current_day_excluded"] is excluded
+        assert result.attrs["market_timezone"] == "America/New_York"
+        assert result.attrs["session_cutoff"] == "16:00"
+
+        if excluded:
+            assert pd.Timestamp("2025-01-08") not in result.index
+            assert result.attrs["last_observation"] == "2025-01-07"
+            assert result.attrs["requested_end"] == "2025-01-07"
+        else:
+            assert pd.Timestamp("2025-01-08") in result.index
+            assert result.attrs["last_observation"] == "2025-01-08"
+            assert result.attrs["requested_end"] == "2025-01-08"

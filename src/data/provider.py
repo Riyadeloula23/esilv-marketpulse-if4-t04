@@ -57,8 +57,13 @@ def download_prices() -> pd.DataFrame:
     """Download one calendar year of daily market prices."""
 
     now = datetime.now(ZoneInfo("America/New_York"))
-    end = now.date()
-    start = (pd.Timestamp(end) - pd.DateOffset(years=1)).date()
+    today = now.date()
+    start = (pd.Timestamp(today) - pd.DateOffset(years=1)).date()
+
+    # Exclude provisional daily prices before the regular US market close.
+    # This conservative cutoff also applies on early closing days.
+    before_close = now.hour < 16
+    end = today - timedelta(days=1) if before_close else today
 
     try:
         data = yf.download(
@@ -96,6 +101,9 @@ def download_prices() -> pd.DataFrame:
     prices.attrs = {
         "source": "Yahoo Finance",
         "frequency": "1d",
+        "market_timezone": "America/New_York",
+        "session_cutoff": "16:00",
+        "current_day_excluded": before_close,
         "acquisition_date": now.isoformat(timespec="seconds"),
         "requested_start": str(start),
         "requested_end": str(end),
