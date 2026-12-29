@@ -58,3 +58,13 @@ constituent pas encore une validation de la version finale.
 4. Démontrer les interactions du dashboard.
 5. Présenter les tests et la collaboration GitHub.
 6. Expliquer les limites et les améliorations possibles.
+
+## Final integration validation — 29 December 2026
+
+- Dashboard and release workflow merged.
+- Offline fixtures and documentation merged.
+- Ruff checks and formatting: passed.
+- Pytest: 97 tests and 4 subtests passed.
+- Clean-clone validation: confirmed by Riyad.
+- Live and demo dashboard modes: confirmed by Riyad.
+- Final release target: v1.0.0.
