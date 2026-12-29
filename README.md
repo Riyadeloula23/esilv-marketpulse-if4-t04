@@ -1,5 +1,12 @@
 # MarketPulse — ESILV IF4-T04
 
+## Livrables de la version v1.0.1
+
+- [Code source de la version v1.0.1](https://github.com/Riyadeloula23/esilv-marketpulse-if4-t04/tree/v1.0.1)
+- [Présentation PowerPoint (10 diapositives)](docs/MarketPulse_Presentation.pptx)
+- [Dossier de preuves PDF (15 pages)](docs/MarketPulse-Preuves.pdf)
+- [Contributions, vérifications et captures](docs/EVIDENCE.md)
+
 ## Growth vs Value
 
 MarketPulse est un dashboard interactif d'analyse financière
@@ -35,7 +42,7 @@ source .venv/bin/activate
 
 ## Lancement
 
-Après intégration du dashboard de production :
+Depuis la racine du dépôt, après installation des dépendances et activation de l’environnement virtuel :
 
 ```bash
 python -m src.app.production
