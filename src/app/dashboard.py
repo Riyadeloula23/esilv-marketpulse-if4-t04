@@ -1,6 +1,7 @@
 """Dash presentation and interactions; finance and acquisition are injected."""
 
 from collections.abc import Callable
+from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -20,17 +21,6 @@ from .viewmodel import (
 
 NAMES = {"TSLA": "Tesla", "BRK-B": "Berkshire Hathaway", "^GSPC": "S&P 500"}
 COLORS = {"TSLA": "#fb7185", "BRK-B": "#60a5fa", "^GSPC": "#34d399"}
-PANEL = {
-    "background": "#151f30",
-    "border": "1px solid #29374d",
-    "borderRadius": "12px",
-    "padding": "18px",
-}
-GRID = {
-    "display": "grid",
-    "gridTemplateColumns": "repeat(auto-fit, minmax(210px, 1fr))",
-    "gap": "12px",
-}
 Loader = Callable[[str], Dataset]
 Analyzer = Callable[[pd.DataFrame], Report]
 
@@ -48,7 +38,7 @@ def make_figure(report: Report | None, metric: str = "base100") -> go.Figure:
                     name=f"{NAMES[symbol]} ({symbol})",
                     mode="lines",
                     line={"width": 2.4, "color": COLORS[symbol]},
-                    hovertemplate="%{x|%d/%m/%Y} : %{y:.2f}",
+                    hovertemplate="%{y:.2f}" + (" %" if metric == "cumulative" else ""),
                 )
             )
     else:
@@ -65,23 +55,40 @@ def make_figure(report: Report | None, metric: str = "base100") -> go.Figure:
         paper_bgcolor="#151f30",
         plot_bgcolor="#151f30",
         font={"color": "#e2e8f0", "family": "Arial"},
-        margin={"l": 55, "r": 20, "t": 15, "b": 50},
-        legend={"orientation": "h", "y": -0.22},
+        margin={"l": 52, "r": 14, "t": 64, "b": 48},
+        legend={"orientation": "h", "y": 1.03, "yanchor": "bottom", "x": 0},
         hovermode="x unified",
         yaxis_title="Base 100" if metric == "base100" else "Performance (%)",
         xaxis_title="Date de séance",
-        height=420,
+        autosize=True,
+        hoverlabel={"bgcolor": "#223049", "font": {"color": "#f8fafc"}},
     )
-    figure.update_yaxes(gridcolor="#29374d")
+    figure.update_yaxes(
+        gridcolor="#29374d",
+        ticksuffix=" %" if metric == "cumulative" else "",
+        automargin=True,
+    )
+    if report is not None:
+        figure.add_hline(
+            y=100 if metric == "base100" else 0,
+            line_dash="dot",
+            line_color="#64748b",
+            line_width=1,
+        )
     figure.update_xaxes(gridcolor="#29374d")
     return figure
 
 
-def format_metric(value: float | None, unit: str = "%") -> str:
+def format_metric(value: float | None, unit: str = "%", *, signed: bool = True) -> str:
     """Format decimal metrics without obscuring undefined values."""
     if value is None or pd.isna(value):
         return "N/D"
-    return f"{value * 100:+.2f} {unit}"
+    spec = "+.2f" if signed else ".2f"
+    return f"{value * 100:{spec}} {unit}"
+
+
+def metric_row(label: str, value: str):
+    return html.Div([html.Dt(label), html.Dd(value)], className="mp-metric-row")
 
 
 def make_cards(report: Report) -> list:
@@ -90,23 +97,43 @@ def make_cards(report: Report) -> list:
     for symbol in SYMBOLS:
         item = report.metrics[symbol]
         details = [
-            html.Div(f"Volatilité : {format_metric(item.volatility)}"),
-            html.Div(f"Drawdown maximal : {format_metric(item.drawdown)}"),
+            metric_row(
+                "Volatilité annualisée", format_metric(item.volatility, signed=False)
+            ),
+            metric_row("Drawdown maximal", format_metric(item.drawdown, signed=False)),
+            metric_row(
+                "Écart au S&P 500",
+                "Référence" if symbol == "^GSPC" else format_metric(item.excess, "pp"),
+            ),
         ]
-        if symbol != "^GSPC":
-            details.append(
-                html.Div(f"Écart à l'indice : {format_metric(item.excess, 'pp')}")
-            )
         cards.append(
-            html.Div(
+            html.Article(
                 [
-                    html.Div(f"{NAMES[symbol]} · {symbol}", style={"color": "#a9b9cf"}),
-                    html.H2(
-                        format_metric(item.performance), style={"color": COLORS[symbol]}
+                    html.Div(
+                        [
+                            html.Span(
+                                symbol,
+                                className="mp-ticker",
+                                style={"color": COLORS[symbol]},
+                            ),
+                            html.Span(
+                                "Indice" if symbol == "^GSPC" else "Action US",
+                                className="mp-instrument-type",
+                            ),
+                        ],
+                        className="mp-card-top",
                     ),
-                    *details,
+                    html.H3(NAMES[symbol], className="mp-instrument"),
+                    html.P("Performance sur la période", className="mp-muted"),
+                    html.P(
+                        format_metric(item.performance),
+                        className="mp-performance",
+                        style={"color": COLORS[symbol]},
+                    ),
+                    html.Dl(details, className="mp-metrics"),
                 ],
-                style=PANEL,
+                className="mp-panel mp-kpi",
+                style={"borderTopColor": COLORS[symbol]},
             )
         )
     return cards
@@ -122,7 +149,11 @@ def evaluate_view(payload: dict, period: str, analyze: Analyzer) -> tuple:
 
 def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Dash:
     """Build the interface with explicit injected providers and analytics."""
-    app = Dash(__name__, title="MarketPulse")
+    app = Dash(
+        __name__,
+        title="MarketPulse",
+        assets_folder=str(Path(__file__).with_name("assets")),
+    )
     options = [
         {"label": "Démonstration synthétique", "value": "demo"},
         {"label": "Yahoo Finance — réel", "value": "live", "disabled": preview},
@@ -133,22 +164,35 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
             dcc.Download(id="download-csv"),
             html.Header(
                 [
-                    html.H1("MarketPulse", style={"marginBottom": "4px"}),
-                    html.P("Growth vs Value · Tesla, Berkshire Hathaway et S&P 500"),
+                    html.Div(
+                        [
+                            html.P("MARKETPULSE", className="mp-brand"),
+                            html.H1("Growth vs Value"),
+                            html.P(
+                                "Tesla · Berkshire Hathaway · S&P 500",
+                                className="mp-subtitle",
+                            ),
+                        ]
+                    ),
+                    html.Span(
+                        "Mode démo" if preview else "Analyse comparative",
+                        className="mp-mode-chip",
+                    ),
                 ],
-                style={"marginBottom": "24px"},
+                className="mp-header",
             ),
             html.Div(
                 [
-                    html.Label(
+                    html.Div(
                         [
-                            "Source",
+                            html.Label("Source", htmlFor="mode"),
                             dcc.Dropdown(options, "demo", id="mode", clearable=False),
-                        ]
+                        ],
+                        className="mp-field",
                     ),
-                    html.Label(
+                    html.Div(
                         [
-                            "Période",
+                            html.Label("Période", htmlFor="period"),
                             dcc.Dropdown(
                                 [
                                     {"label": "1 an", "value": "1y"},
@@ -160,11 +204,12 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
                                 id="period",
                                 clearable=False,
                             ),
-                        ]
+                        ],
+                        className="mp-field",
                     ),
-                    html.Label(
+                    html.Div(
                         [
-                            "Métrique",
+                            html.Label("Métrique", htmlFor="metric"),
                             dcc.Dropdown(
                                 [
                                     {"label": "Base 100", "value": "base100"},
@@ -177,51 +222,85 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
                                 id="metric",
                                 clearable=False,
                             ),
-                        ]
-                    ),
-                    html.Button("Actualiser", id="refresh", n_clicks=0),
-                ],
-                style=GRID
-                | {
-                    "color": "#25334b",
-                    "background": "#e2e8f0",
-                    "padding": "12px",
-                    "borderRadius": "10px",
-                },
-            ),
-            html.Div(
-                "Données synthétiques uniquement — prototype technique."
-                if preview
-                else "",
-                style={"color": "#fbbf24", "marginTop": "12px"},
-            ),
-            dcc.Loading(html.Div(id="data-status", role="status"), type="circle"),
-            html.Div(id="kpis", style=GRID | {"marginTop": "12px"}),
-            html.Section(
-                [
-                    html.H2("Comparaison des performances"),
-                    dcc.Graph(
-                        id="performance-chart",
-                        config={"displaylogo": False, "responsive": True},
+                        ],
+                        className="mp-field",
                     ),
                     html.Button(
-                        "Exporter la sélection CSV",
-                        id="export",
+                        "Actualiser",
+                        id="refresh",
                         n_clicks=0,
-                        disabled=True,
+                        className="mp-button mp-primary",
                     ),
                 ],
-                style=PANEL | {"marginTop": "18px"},
+                className="mp-panel mp-controls",
+            ),
+            html.Div(
+                "Données synthétiques uniquement : aucune cotation réelle."
+                if preview
+                else "",
+                className="mp-demo-notice" if preview else "mp-hidden",
+            ),
+            dcc.Loading(
+                html.Div(id="data-status", role="status", className="mp-data-status"),
+                type="circle",
+            ),
+            html.Section(
+                [
+                    html.H2(
+                        "Indicateurs de performance et de risque",
+                        className="mp-section-title",
+                    ),
+                    html.Div(id="kpis", className="mp-kpi-grid"),
+                ],
+                className="mp-kpi-section",
+            ),
+            html.Section(
+                [
+                    html.Div(
+                        [
+                            html.Div(
+                                [
+                                    html.H2(
+                                        "Comparaison des performances",
+                                        className="mp-section-title",
+                                    ),
+                                    html.P(
+                                        "Trois séries · dates communes",
+                                        className="mp-muted",
+                                    ),
+                                ]
+                            ),
+                            html.Button(
+                                "Exporter CSV",
+                                id="export",
+                                n_clicks=0,
+                                disabled=True,
+                                className="mp-button mp-secondary",
+                            ),
+                        ],
+                        className="mp-chart-head",
+                    ),
+                    dcc.Graph(
+                        id="performance-chart",
+                        responsive=True,
+                        className="mp-chart",
+                        style={"height": "clamp(340px, 42vh, 500px)", "width": "100%"},
+                        config={"displaylogo": False, "responsive": True},
+                    ),
+                    html.P(
+                        "Base 100 : premier prix de la fenêtre = 100. "
+                        "Les écarts au benchmark sont exprimés en points de pourcentage (pp).",
+                        className="mp-chart-note",
+                    ),
+                ],
+                className="mp-panel mp-chart-panel",
+            ),
+            html.Footer(
+                "MarketPulse · ESILV · IF4–T04 | Analyse historique, fréquence journalière",
+                className="mp-footer",
             ),
         ],
-        style={
-            "minHeight": "100vh",
-            "background": "#0b1322",
-            "color": "#e2e8f0",
-            "fontFamily": "Arial, sans-serif",
-            "padding": "clamp(16px, 3vw, 42px)",
-            "boxSizing": "border-box",
-        },
+        className="mp-shell",
     )
 
     @app.callback(
@@ -254,12 +333,17 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
             data, prices, report = evaluate_view(payload or {}, period, analyze)
             mode = "DONNÉES SYNTHÉTIQUES" if data.mode == "demo" else "DONNÉES RÉELLES"
             date_range = f"{prices.index[0].date()} — {prices.index[-1].date()}"
-            status = f"{mode} · {data.source} · {date_range} · {len(prices)} séances · acquisition : {data.acquired_at}"
+            status = f"{mode} · {data.source} · {date_range} · {len(prices)} observations journalières · acquisition : {data.acquired_at}"
             if data.diagnostic:
                 status += f" · {data.diagnostic}"
             return make_figure(report, metric), make_cards(report), status, False
         except Exception as error:
-            return make_figure(None, metric), [], str(error), True
+            return (
+                make_figure(None, metric),
+                [],
+                f"Données indisponibles — {error}",
+                True,
+            )
 
     @app.callback(
         Output("download-csv", "data"),

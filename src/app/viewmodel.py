@@ -117,7 +117,8 @@ def export_frame(
     output = pd.DataFrame(index=prices.index)
     output.index.name = "Date"
     for symbol in SYMBOLS:
-        output[f"{symbol}_price_usd"] = prices[symbol]
+        unit = "points" if symbol == "^GSPC" else "usd"
+        output[f"{symbol}_price_{unit}"] = prices[symbol]
         output[f"{symbol}_base100"] = report.base100[symbol]
         output[f"{symbol}_cumulative_pct"] = report.cumulative[symbol] * 100
         output[f"{symbol}_return_pct"] = report.returns[symbol] * 100

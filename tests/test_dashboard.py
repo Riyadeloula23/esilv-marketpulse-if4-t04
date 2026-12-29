@@ -2,7 +2,7 @@
 
 import unittest
 
-from src.app.dashboard import create_app, evaluate_view, make_figure
+from src.app.dashboard import create_app, evaluate_view, format_metric, make_figure
 from src.app.preview import demo_report, load_demo
 from src.app.viewmodel import to_store
 
@@ -17,12 +17,32 @@ class TestDashboard(unittest.TestCase):
             self.assertEqual(len(trace.y), len(selected))
             self.assertEqual(trace.y[0], 100)
 
+    def test_cumulative_figure_has_percent_units(self):
+        _, _, report = evaluate_view(to_store(load_demo("demo")), "3m", demo_report)
+        figure = make_figure(report, "cumulative")
+        self.assertEqual(figure.layout.yaxis.ticksuffix, " %")
+        self.assertEqual(figure.layout.shapes[0].y0, 0)
+        self.assertEqual(figure.data[0].y[0], 0)
+        self.assertIn("%", figure.data[0].hovertemplate)
+
+    def test_metric_formatting(self):
+        self.assertEqual(format_metric(0.1, signed=False), "10.00 %")
+        self.assertEqual(format_metric(0.1, "pp"), "+10.00 pp")
+        self.assertEqual(format_metric(None), "N/D")
+
     def test_app_starts_without_external_provider(self):
         app = create_app(load_demo, demo_report, preview=True)
         client = app.server.test_client()
         self.assertEqual(client.get("/").status_code, 200)
         self.assertEqual(client.get("/_dash-layout").status_code, 200)
         self.assertGreaterEqual(len(app.callback_map), 3)
+        css = client.get("/assets/marketpulse.css")
+        self.assertEqual(css.status_code, 200)
+        self.assertIn(b".mp-chart-panel", css.data)
+        self.assertIn(b".mp-kpi-grid", css.data)
+        layout = client.get("/_dash-layout").get_data(as_text=True)
+        self.assertIn("mp-chart-panel", layout)
+        self.assertIn("mp-footer", layout)
 
     def test_callback_roundtrip_and_error(self):
         app = create_app(load_demo, demo_report, preview=True)
@@ -88,6 +108,8 @@ class TestDashboard(unittest.TestCase):
         )["download-csv"]["data"]
         self.assertEqual(exported["filename"], "marketpulse_demo_1m.csv")
         self.assertIn("TSLA_cumulative_pct", exported["content"])
+        self.assertIn("^GSPC_price_points", exported["content"])
+        self.assertNotIn("^GSPC_price_usd", exported["content"])
 
         error = render(acquire("live"), "1m", "base100")
         self.assertTrue(error["export"]["disabled"])
