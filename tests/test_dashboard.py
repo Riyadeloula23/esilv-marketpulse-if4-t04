@@ -1,6 +1,7 @@
 """Dash and Plotly checks using only synthetic inputs."""
 
 import unittest
+from unittest.mock import Mock
 
 from src.app.dashboard import create_app, evaluate_view, format_metric, make_figure
 from src.app.preview import demo_report, load_demo
@@ -45,7 +46,8 @@ class TestDashboard(unittest.TestCase):
         self.assertIn("mp-footer", layout)
 
     def test_callback_roundtrip_and_error(self):
-        app = create_app(load_demo, demo_report, preview=True)
+        loader = Mock(side_effect=load_demo)
+        app = create_app(loader, demo_report, preview=True)
         client = app.server.test_client()
         render_key = next(
             key for key in app.callback_map if "performance-chart.figure" in key
@@ -96,6 +98,8 @@ class TestDashboard(unittest.TestCase):
         self.assertIn("DONNÉES SYNTHÉTIQUES", view["data-status"]["children"])
         self.assertEqual(len(view["performance-chart"]["figure"]["data"]), 3)
         self.assertFalse(view["export"]["disabled"])
+        self.assertFalse(render(payload, "6m", "base100")["export"]["disabled"])
+        loader.assert_called_once_with("demo")
 
         exported = invoke(
             "download-csv.data",
@@ -110,6 +114,7 @@ class TestDashboard(unittest.TestCase):
         self.assertIn("TSLA_cumulative_pct", exported["content"])
         self.assertIn("^GSPC_price_points", exported["content"])
         self.assertNotIn("^GSPC_price_usd", exported["content"])
+        loader.assert_called_once_with("demo")
 
         error = render(acquire("live"), "1m", "base100")
         self.assertTrue(error["export"]["disabled"])

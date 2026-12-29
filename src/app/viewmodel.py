@@ -104,8 +104,34 @@ def validate_report(report: Report, prices: pd.DataFrame) -> Report:
             raise ValueError("Les résultats ne correspondent pas aux dates affichées.")
     if set(report.metrics) != set(SYMBOLS):
         raise ValueError("Indicateurs financiers incomplets.")
+    if not np.isfinite(report.base100.to_numpy(dtype=float)).all():
+        raise ValueError("Base 100 incomplète ou non finie.")
+    if not np.isfinite(report.cumulative.to_numpy(dtype=float)).all():
+        raise ValueError("Performance cumulée incomplète ou non finie.")
+    if not report.returns.iloc[0].isna().all():
+        raise ValueError("Le premier rendement doit rester indéfini.")
+    if not np.isfinite(report.returns.iloc[1:].to_numpy(dtype=float)).all():
+        raise ValueError("Rendements incomplets ou non finis.")
     if not np.allclose(report.base100.iloc[0], 100.0):
         raise ValueError("La base 100 doit commencer à 100.")
+    if not np.allclose(report.cumulative.iloc[0], 0.0):
+        raise ValueError("La performance cumulée doit commencer à zéro.")
+    for symbol, metric in report.metrics.items():
+        required = (metric.performance, metric.drawdown)
+        if not all(np.isfinite(value) for value in required):
+            raise ValueError(f"Indicateurs non finis : {symbol}.")
+        if metric.volatility is not None and (
+            not np.isfinite(metric.volatility) or metric.volatility < 0
+        ):
+            raise ValueError(f"Volatilité invalide : {symbol}.")
+        if len(prices) < 3 and metric.volatility is not None:
+            raise ValueError("Volatilité non définie avec moins de trois prix.")
+        if metric.drawdown > 0 or metric.drawdown < -1:
+            raise ValueError(f"Drawdown invalide : {symbol}.")
+        if symbol != "^GSPC" and (
+            metric.excess is None or not np.isfinite(metric.excess)
+        ):
+            raise ValueError(f"Écart à l'indice indisponible : {symbol}.")
     return report
 
 
