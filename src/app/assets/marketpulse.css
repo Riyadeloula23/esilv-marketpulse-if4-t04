@@ -7,7 +7,9 @@
     --mp-text: #e2e8f0;
     --mp-muted: #a9b9cf;
     --Dash-Fill-Interactive-Weak: #1c293e;
-    --Dash-Fill-Interactive-Strong: #263650;
+    --Dash-Fill-Interactive-Strong: #82b4ff;
+    --Dash-Fill-Inverse-Strong: #1c293e;
+    --Dash-Fill-Disabled: #354661;
     --Dash-Fill-Primary-Hover: #263650;
     --Dash-Fill-Primary-Active: #314564;
     --Dash-Stroke-Weak: #354661;
@@ -31,6 +33,22 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:
 .mp-controls { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, 1fr) auto; align-items: end; gap: 14px; }
 .mp-field { min-width: 0; color: var(--mp-text); }
 .mp-field label { display: block; margin: 0 0 6px; color: var(--mp-muted); font-weight: 600; font-size: 12px; }
+/* Dash 4 uses dash-dropdown classes, including a popover outside mp-field. */
+body .dash-dropdown,
+body .dash-dropdown-content,
+body .dash-dropdown-search-container {
+    background: #1c293e;
+    color: #e2e8f0;
+    border-color: #64748b;
+}
+body .dash-dropdown-value,
+body .dash-dropdown-option,
+body .dash-dropdown-search { color: #e2e8f0; }
+body .dash-dropdown-trigger-icon { color: #a9b9cf; fill: #a9b9cf; }
+body .dash-dropdown-option:hover,
+body .dash-dropdown-option:focus-within { background: #314564; }
+body .dash-dropdown:focus { border-color: #82b4ff; outline-color: #82b4ff; }
+/* Compatibility with older Dash dropdown markup. */
 .mp-field .Select-control, .mp-field .Select-menu-outer, .mp-field .Select-menu { background: #1c293e; border-color: #354661; color: var(--mp-text); }
 .mp-field .Select-value-label, .mp-field .Select-placeholder { color: var(--mp-text) !important; }
 .mp-field .Select-option { background: #1c293e; color: var(--mp-text); }
