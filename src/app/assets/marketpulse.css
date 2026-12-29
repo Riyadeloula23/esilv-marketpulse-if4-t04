@@ -1,0 +1,95 @@
+/* Local CSS: no CDN or remote assets are required. */
+:root {
+    color-scheme: dark;
+    --mp-bg: #0b1322;
+    --mp-panel: #151f30;
+    --mp-line: #29374d;
+    --mp-text: #e2e8f0;
+    --mp-muted: #a9b9cf;
+    --Dash-Fill-Interactive-Weak: #1c293e;
+    --Dash-Fill-Interactive-Strong: #82b4ff;
+    --Dash-Fill-Inverse-Strong: #1c293e;
+    --Dash-Fill-Disabled: #354661;
+    --Dash-Fill-Primary-Hover: #263650;
+    --Dash-Fill-Primary-Active: #314564;
+    --Dash-Stroke-Weak: #354661;
+    --Dash-Stroke-Strong: #64748b;
+    --Dash-Text-Primary: #e2e8f0;
+    --Dash-Text-Strong: #f1f5f9;
+    --Dash-Text-Weak: #a9b9cf;
+    --Dash-Text-Disabled: #94a3b8;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--mp-bg); color: var(--mp-text); }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; }
+#react-entry-point, #_dash-app-content { min-height: 100vh; height: auto; }
+.mp-shell { display: block; width: 100%; max-width: 1540px; min-height: 100vh; height: auto; margin: auto; padding: 28px clamp(16px, 3vw, 44px); }
+.mp-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+.mp-brand { margin: 0 0 6px; color: #82b4ff; font-size: 13px; font-weight: 750; letter-spacing: .12em; }
+.mp-header h1 { font-size: clamp(26px, 3vw, 38px); line-height: 1.12; margin: 0 0 7px; color: #f8fafc; }
+.mp-subtitle { margin: 0; color: var(--mp-muted); }
+.mp-mode-chip { border: 1px solid #6b542b; color: #fcd34d; background: #2a241b; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.mp-panel { background: var(--mp-panel); border: 1px solid var(--mp-line); border-radius: 14px; padding: 18px; min-width: 0; }
+.mp-controls { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, 1fr) auto; align-items: end; gap: 14px; }
+.mp-field { min-width: 0; color: var(--mp-text); }
+.mp-field label { display: block; margin: 0 0 6px; color: var(--mp-muted); font-weight: 600; font-size: 12px; }
+/* Dash 4 uses dash-dropdown classes, including a popover outside mp-field. */
+body .dash-dropdown,
+body .dash-dropdown-content,
+body .dash-dropdown-search-container {
+    background: #1c293e;
+    color: #e2e8f0;
+    border-color: #64748b;
+}
+body .dash-dropdown-value,
+body .dash-dropdown-option,
+body .dash-dropdown-search { color: #e2e8f0; }
+body .dash-dropdown-trigger-icon { color: #a9b9cf; fill: #a9b9cf; }
+body .dash-dropdown-option:hover,
+body .dash-dropdown-option:focus-within { background: #314564; }
+body .dash-dropdown:focus { border-color: #82b4ff; outline-color: #82b4ff; }
+/* Compatibility with older Dash dropdown markup. */
+.mp-field .Select-control, .mp-field .Select-menu-outer, .mp-field .Select-menu { background: #1c293e; border-color: #354661; color: var(--mp-text); }
+.mp-field .Select-value-label, .mp-field .Select-placeholder { color: var(--mp-text) !important; }
+.mp-field .Select-option { background: #1c293e; color: var(--mp-text); }
+.mp-field .Select-option.is-focused { background: #314564; }
+.mp-button { border: 1px solid transparent; border-radius: 8px; padding: 10px 18px; min-height: 38px; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.mp-primary { background: #82b4ff; color: #0b1322; }
+.mp-primary:hover { background: #abcaff; }
+.mp-secondary { background: #1c293e; color: #dbeafe; border-color: #405675; }
+.mp-secondary:hover:not(:disabled) { background: #2c4260; }
+.mp-button:disabled { opacity: .46; cursor: not-allowed; }
+.mp-button:focus-visible, .mp-field :focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+.mp-demo-notice { margin-top: 14px; border-left: 3px solid #fbbf24; color: #fcd34d; padding: 8px 12px; background: #241f18; border-radius: 4px; font-size: 13px; }
+.mp-hidden { display: none; }
+.mp-data-status { color: var(--mp-muted); font-size: 12px; line-height: 1.5; margin: 9px 0 18px; overflow-wrap: anywhere; }
+.mp-section-title { color: var(--mp-text); font-size: 17px; font-weight: 700; margin: 0 0 12px; }
+.mp-kpi-section { height: auto; }
+.mp-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mp-kpi { border-top-width: 3px; }
+.mp-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mp-ticker { font-size: 13px; font-weight: 750; }
+.mp-instrument-type { color: var(--mp-muted); font-size: 11px; }
+.mp-instrument { margin: 8px 0 14px; font-size: 17px; font-weight: 650; }
+.mp-muted { margin: 0; color: var(--mp-muted); font-size: 12px; line-height: 1.5; }
+.mp-performance { font-size: clamp(26px, 2.8vw, 34px); font-weight: 750; font-variant-numeric: tabular-nums; margin: 3px 0 14px; }
+.mp-metrics { margin: 0; border-top: 1px solid var(--mp-line); padding-top: 8px; }
+.mp-metric-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 12px; }
+.mp-metric-row dt { color: var(--mp-muted); }
+.mp-metric-row dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.mp-chart-panel { display: block; height: auto; margin-top: 18px; }
+.mp-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mp-chart-head .mp-section-title { margin: 0 0 3px; }
+.mp-chart { display: block; min-width: 0; position: relative; }
+.mp-chart-note { color: var(--mp-muted); font-size: 12px; margin: 12px 0 0; line-height: 1.5; }
+.mp-footer { color: var(--mp-muted); font-size: 12px; line-height: 1.5; margin-top: 20px; }
+@media (max-width: 850px) {
+    .mp-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mp-kpi-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+    .mp-shell { padding: 18px 12px; }
+    .mp-header, .mp-chart-head { flex-wrap: wrap; }
+    .mp-controls { grid-template-columns: 1fr; }
+    .mp-panel { padding: 14px; }
+}
