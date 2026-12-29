@@ -94,12 +94,16 @@ def make_cards(report: Report) -> list:
             html.Div(f"Drawdown maximal : {format_metric(item.drawdown)}"),
         ]
         if symbol != "^GSPC":
-            details.append(html.Div(f"Écart à l'indice : {format_metric(item.excess, 'pp')}"))
+            details.append(
+                html.Div(f"Écart à l'indice : {format_metric(item.excess, 'pp')}")
+            )
         cards.append(
             html.Div(
                 [
                     html.Div(f"{NAMES[symbol]} · {symbol}", style={"color": "#a9b9cf"}),
-                    html.H2(format_metric(item.performance), style={"color": COLORS[symbol]}),
+                    html.H2(
+                        format_metric(item.performance), style={"color": COLORS[symbol]}
+                    ),
                     *details,
                 ],
                 style=PANEL,
@@ -136,7 +140,12 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
             ),
             html.Div(
                 [
-                    html.Label(["Source", dcc.Dropdown(options, "demo", id="mode", clearable=False)]),
+                    html.Label(
+                        [
+                            "Source",
+                            dcc.Dropdown(options, "demo", id="mode", clearable=False),
+                        ]
+                    ),
                     html.Label(
                         [
                             "Période",
@@ -159,7 +168,10 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
                             dcc.Dropdown(
                                 [
                                     {"label": "Base 100", "value": "base100"},
-                                    {"label": "Performance cumulée", "value": "cumulative"},
+                                    {
+                                        "label": "Performance cumulée",
+                                        "value": "cumulative",
+                                    },
                                 ],
                                 "base100",
                                 id="metric",
@@ -169,10 +181,18 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
                     ),
                     html.Button("Actualiser", id="refresh", n_clicks=0),
                 ],
-                style=GRID | {"color": "#25334b", "background": "#e2e8f0", "padding": "12px", "borderRadius": "10px"},
+                style=GRID
+                | {
+                    "color": "#25334b",
+                    "background": "#e2e8f0",
+                    "padding": "12px",
+                    "borderRadius": "10px",
+                },
             ),
             html.Div(
-                "Données synthétiques uniquement — prototype technique." if preview else "",
+                "Données synthétiques uniquement — prototype technique."
+                if preview
+                else "",
                 style={"color": "#fbbf24", "marginTop": "12px"},
             ),
             dcc.Loading(html.Div(id="data-status", role="status"), type="circle"),
@@ -180,8 +200,16 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
             html.Section(
                 [
                     html.H2("Comparaison des performances"),
-                    dcc.Graph(id="performance-chart", config={"displaylogo": False, "responsive": True}),
-                    html.Button("Exporter la sélection CSV", id="export", n_clicks=0, disabled=True),
+                    dcc.Graph(
+                        id="performance-chart",
+                        config={"displaylogo": False, "responsive": True},
+                    ),
+                    html.Button(
+                        "Exporter la sélection CSV",
+                        id="export",
+                        n_clicks=0,
+                        disabled=True,
+                    ),
                 ],
                 style=PANEL | {"marginTop": "18px"},
             ),
@@ -196,7 +224,11 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
         },
     )
 
-    @app.callback(Output("market-data", "data"), Input("mode", "value"), Input("refresh", "n_clicks"))
+    @app.callback(
+        Output("market-data", "data"),
+        Input("mode", "value"),
+        Input("refresh", "n_clicks"),
+    )
     def acquire(mode: str, _clicks: int) -> dict:
         try:
             if preview and mode != "demo":
@@ -244,6 +276,8 @@ def create_app(load: Loader, analyze: Analyzer, *, preview: bool = False) -> Das
         except Exception as error:
             raise PreventUpdate from error
         frame = export_frame(data, prices, report)
-        return dcc.send_data_frame(frame.to_csv, f"marketpulse_{data.mode}_{period}.csv")
+        return dcc.send_data_frame(
+            frame.to_csv, f"marketpulse_{data.mode}_{period}.csv"
+        )
 
     return app

@@ -24,6 +24,76 @@ class TestDashboard(unittest.TestCase):
         self.assertEqual(client.get("/_dash-layout").status_code, 200)
         self.assertGreaterEqual(len(app.callback_map), 3)
 
+    def test_callback_roundtrip_and_error(self):
+        app = create_app(load_demo, demo_report, preview=True)
+        client = app.server.test_client()
+        render_key = next(
+            key for key in app.callback_map if "performance-chart.figure" in key
+        )
+
+        def invoke(key, outputs, inputs, state=None):
+            response = client.post(
+                "/_dash-update-component",
+                json={
+                    "output": key,
+                    "outputs": outputs,
+                    "inputs": inputs,
+                    "state": state or [],
+                    "changedPropIds": [f"{inputs[0]['id']}.{inputs[0]['property']}"],
+                },
+            )
+            self.assertEqual(response.status_code, 200, response.get_data(as_text=True))
+            return response.get_json()["response"]
+
+        def acquire(mode):
+            return invoke(
+                "market-data.data",
+                {"id": "market-data", "property": "data"},
+                [
+                    {"id": "mode", "property": "value", "value": mode},
+                    {"id": "refresh", "property": "n_clicks", "value": 0},
+                ],
+            )["market-data"]["data"]
+
+        def render(payload, period, metric):
+            return invoke(
+                render_key,
+                [
+                    {"id": "performance-chart", "property": "figure"},
+                    {"id": "kpis", "property": "children"},
+                    {"id": "data-status", "property": "children"},
+                    {"id": "export", "property": "disabled"},
+                ],
+                [
+                    {"id": "market-data", "property": "data", "value": payload},
+                    {"id": "period", "property": "value", "value": period},
+                    {"id": "metric", "property": "value", "value": metric},
+                ],
+            )
+
+        payload = acquire("demo")
+        view = render(payload, "1m", "cumulative")
+        self.assertIn("DONNÉES SYNTHÉTIQUES", view["data-status"]["children"])
+        self.assertEqual(len(view["performance-chart"]["figure"]["data"]), 3)
+        self.assertFalse(view["export"]["disabled"])
+
+        exported = invoke(
+            "download-csv.data",
+            {"id": "download-csv", "property": "data"},
+            [{"id": "export", "property": "n_clicks", "value": 1}],
+            [
+                {"id": "market-data", "property": "data", "value": payload},
+                {"id": "period", "property": "value", "value": "1m"},
+            ],
+        )["download-csv"]["data"]
+        self.assertEqual(exported["filename"], "marketpulse_demo_1m.csv")
+        self.assertIn("TSLA_cumulative_pct", exported["content"])
+
+        error = render(acquire("live"), "1m", "base100")
+        self.assertTrue(error["export"]["disabled"])
+        self.assertEqual(error["kpis"]["children"], [])
+        self.assertEqual(error["performance-chart"]["figure"]["data"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,9 @@ def load_demo(mode: str) -> Dataset:
         },
         index=dates,
     )
-    return Dataset(frame, "Séries artificielles de prévisualisation", "N/A — fixture", mode)
+    return Dataset(
+        frame, "Séries artificielles de prévisualisation", "N/A — fixture", mode
+    )
 
 
 def demo_report(prices: pd.DataFrame) -> Report:
@@ -41,7 +43,9 @@ def demo_report(prices: pd.DataFrame) -> Report:
             performance=float(performance[ticker]),
             volatility=None if len(frame) < 3 else float(volatility[ticker]),
             drawdown=float(drawdown[ticker]),
-            excess=None if ticker == "^GSPC" else float(performance[ticker] - performance["^GSPC"]),
+            excess=None
+            if ticker == "^GSPC"
+            else float(performance[ticker] - performance["^GSPC"]),
         )
         for ticker in SYMBOLS
     }

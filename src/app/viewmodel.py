@@ -86,9 +86,7 @@ def from_store(payload: dict | None) -> Dataset:
         raise ValueError("Aucune donnée disponible.")
     if payload.get("error"):
         raise ValueError(str(payload["error"]))
-    frame = pd.DataFrame(
-        payload["prices"], index=pd.to_datetime(payload["dates"])
-    )
+    frame = pd.DataFrame(payload["prices"], index=pd.to_datetime(payload["dates"]))
     frame.index.name = "Date"
     return Dataset(
         validate_prices(frame),
@@ -111,7 +109,9 @@ def validate_report(report: Report, prices: pd.DataFrame) -> Report:
     return report
 
 
-def export_frame(dataset: Dataset, prices: pd.DataFrame, report: Report) -> pd.DataFrame:
+def export_frame(
+    dataset: Dataset, prices: pd.DataFrame, report: Report
+) -> pd.DataFrame:
     """Build the CSV of the exact selected window with provenance and units."""
     validate_report(report, prices)
     output = pd.DataFrame(index=prices.index)
