@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# MarketPulse — local credentials, runtime data and exports
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+/data/raw/
+/data/cache/
+/artifacts/
